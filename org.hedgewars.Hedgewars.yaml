@@ -4,8 +4,8 @@ runtime-version: 5.15-25.08
 sdk: org.kde.Sdk
 command: hedgewars
 rename-desktop-file: hedgewars.desktop
-rename-icon: hedgewars
 rename-appdata-file: hedgewars.appdata.xml
+rename-icon: hedgewars
 finish-args:
   - --socket=x11
   - --share=ipc
@@ -39,6 +39,14 @@ modules:
 
   - name: freepascal
     buildsystem: simple
+    build-commands:
+      - printf '%s\n' /app n n | ./install.sh
+      # Install config
+      - |
+        LIBDIR="/app/lib/fpc/$(fpc -iV)"
+        "${LIBDIR}/samplecfg" "${LIBDIR}" /app/lib/fpc/etc
+    cleanup:
+      - '*'
     sources:
       - type: archive
         url: https://sourceforge.net/projects/freepascal/files/Linux/3.2.2/fpc-3.2.2.x86_64-linux.tar
@@ -56,44 +64,36 @@ modules:
         sha256: 2e0a2a4c2a28e5a19357ee6c447180212e0e31ce067eceb4e21cd385116daab4
         only-arches:
           - aarch64
-    build-commands:
-      - printf '%s\n' /app n n | ./install.sh
-      # Install config
-      - |
-        LIBDIR="/app/lib/fpc/$(fpc -iV)"
-        "${LIBDIR}/samplecfg" "${LIBDIR}" /app/lib/fpc/etc
-    cleanup:
-      - '*'
 
   - name: haskell
     # Using LTS-21
     buildsystem: simple
-    sources:
-      - type: archive
-        url: https://downloads.haskell.org/~ghc/9.4.8/ghc-9.4.8-x86_64-deb10-linux.tar.xz
-        sha256: fc77eaae5b89f29177bf159fd95ce438066ec64a46bf69df61b267102afdb10e
-        x-checker-data:
-          type: html
-          url: https://www.stackage.org/lts-21
-          version-pattern: \(ghc-([\d.]+)\)
-          url-template: https://downloads.haskell.org/~ghc/$version/ghc-$version-x86_64-deb10-linux.tar.xz
-        only-arches:
-          - x86_64
-      - type: archive
-        url: https://downloads.haskell.org/~ghc/9.4.8/ghc-9.4.8-aarch64-deb10-linux.tar.xz
-        sha256: 278e287e1ee624712b9c6d7803d1cf915ca1cce56e013b0a16215eb8dfeb1531
-        x-checker-data:
-          type: html
-          url: https://www.stackage.org/lts-21
-          version-pattern: \(ghc-([\d.]+)\)
-          url-template: https://downloads.haskell.org/~ghc/$version/ghc-$version-aarch64-deb10-linux.tar.xz
-        only-arches:
-          - aarch64
     build-commands:
       - ./configure --prefix=/app
       - make install
     cleanup:
       - '*'
+    sources:
+      - type: archive
+        url: https://downloads.haskell.org/~ghc/9.4.8/ghc-9.4.8-x86_64-deb10-linux.tar.xz
+        sha256: fc77eaae5b89f29177bf159fd95ce438066ec64a46bf69df61b267102afdb10e
+        only-arches:
+          - x86_64
+        x-checker-data:
+          type: html
+          url: https://www.stackage.org/lts-21
+          version-pattern: \(ghc-([\d.]+)\)
+          url-template: https://downloads.haskell.org/~ghc/$version/ghc-$version-x86_64-deb10-linux.tar.xz
+      - type: archive
+        url: https://downloads.haskell.org/~ghc/9.4.8/ghc-9.4.8-aarch64-deb10-linux.tar.xz
+        sha256: 278e287e1ee624712b9c6d7803d1cf915ca1cce56e013b0a16215eb8dfeb1531
+        only-arches:
+          - aarch64
+        x-checker-data:
+          type: html
+          url: https://www.stackage.org/lts-21
+          version-pattern: \(ghc-([\d.]+)\)
+          url-template: https://downloads.haskell.org/~ghc/$version/ghc-$version-aarch64-deb10-linux.tar.xz
     x-haskell-package-build-commands: &haskell_package_build_commands
       - runhaskell Setup configure --prefix=/app --extra-lib-dirs=/app/lib
       - runhaskell Setup build
@@ -101,6 +101,9 @@ modules:
 
   - name: haskell-primitive
     buildsystem: simple
+    build-commands: *haskell_package_build_commands
+    cleanup:
+      - '*'
     sources:
       - type: archive
         url: https://hackage.haskell.org/package/primitive-0.8.0.0/primitive-0.8.0.0.tar.gz
@@ -113,12 +116,12 @@ modules:
       - type: shell
         commands:
           - echo -e 'import Distribution.Simple\nmain = defaultMain' > Setup.hs
-    build-commands: *haskell_package_build_commands
-    cleanup:
-      - '*'
 
   - name: haskell-vector-stream
     buildsystem: simple
+    build-commands: *haskell_package_build_commands
+    cleanup:
+      - '*'
     sources:
       - type: archive
         url: https://hackage.haskell.org/package/vector-stream-0.1.0.0/vector-stream-0.1.0.0.tar.gz
@@ -132,12 +135,12 @@ modules:
         commands:
           - sed -i '/\bbase\b/ s/< *4\.17/<5/' *.cabal
           - sed -i '/\bghc-prim\b/ s/< *0\.9/<0.10/' *.cabal
-    build-commands: *haskell_package_build_commands
-    cleanup:
-      - '*'
 
   - name: haskell-vector
     buildsystem: simple
+    build-commands: *haskell_package_build_commands
+    cleanup:
+      - '*'
     sources:
       - type: archive
         url: https://hackage.haskell.org/package/vector-0.13.1.0/vector-0.13.1.0.tar.gz
@@ -147,13 +150,13 @@ modules:
           url: https://www.stackage.org/lts-21
           version-pattern: '>vector-([\d.]+)<'
           url-template: https://hackage.haskell.org/package/vector-$version/vector-$version.tar.gz
-    build-commands: *haskell_package_build_commands
-    cleanup:
-      - '*'
 
   - name: haskell-network
     # Old version required by hedgewars
     buildsystem: simple
+    build-commands: *haskell_package_build_commands
+    cleanup:
+      - '*'
     sources:
       - type: archive
         url: https://hackage.haskell.org/package/network-2.8.0.1/network-2.8.0.1.tar.gz
@@ -161,12 +164,12 @@ modules:
       - type: shell
         commands:
           - sed -i '/\bbytestring\b/ s/== *0\.10\.\*/>=0.10 \&\& <0.12/' *.cabal
-    build-commands: *haskell_package_build_commands
-    cleanup:
-      - '*'
 
   - name: haskell-data-array-byte
     buildsystem: simple
+    build-commands: *haskell_package_build_commands
+    cleanup:
+      - '*'
     sources:
       - type: archive
         url: https://hackage.haskell.org/package/data-array-byte-0.1.0.1/data-array-byte-0.1.0.1.tar.gz
@@ -179,12 +182,12 @@ modules:
       - type: shell
         commands:
           - echo -e 'import Distribution.Simple\nmain = defaultMain' > Setup.hs
-    build-commands: *haskell_package_build_commands
-    cleanup:
-      - '*'
 
   - name: haskell-hashable
     buildsystem: simple
+    build-commands: *haskell_package_build_commands
+    cleanup:
+      - '*'
     sources:
       - type: archive
         url: https://hackage.haskell.org/package/hashable-1.4.3.0/hashable-1.4.3.0.tar.gz
@@ -194,12 +197,12 @@ modules:
           url: https://www.stackage.org/lts-21
           version-pattern: '>hashable-([\d.]+)<'
           url-template: https://hackage.haskell.org/package/hashable-$version/hashable-$version.tar.gz
-    build-commands: *haskell_package_build_commands
-    cleanup:
-      - '*'
 
   - name: haskell-split
     buildsystem: simple
+    build-commands: *haskell_package_build_commands
+    cleanup:
+      - '*'
     sources:
       - type: archive
         url: https://hackage.haskell.org/package/split-0.2.3.5/split-0.2.3.5.tar.gz
@@ -209,12 +212,12 @@ modules:
           url: https://www.stackage.org/lts-21
           version-pattern: '>split-([\d.]+)<'
           url-template: https://hackage.haskell.org/package/split-$version/split-$version.tar.gz
-    build-commands: *haskell_package_build_commands
-    cleanup:
-      - '*'
 
   - name: haskell-unordered-containers
     buildsystem: simple
+    build-commands: *haskell_package_build_commands
+    cleanup:
+      - '*'
     sources:
       - type: archive
         url: https://hackage.haskell.org/package/unordered-containers-0.2.19.1/unordered-containers-0.2.19.1.tar.gz
@@ -227,12 +230,12 @@ modules:
       - type: shell
         commands:
           - sed -i '/\btemplate-haskell\b/ s/< *2\.19/<3/' *.cabal
-    build-commands: *haskell_package_build_commands
-    cleanup:
-      - '*'
 
   - name: haskell-bitvec
     buildsystem: simple
+    build-commands: *haskell_package_build_commands
+    cleanup:
+      - '*'
     sources:
       - type: archive
         url: https://hackage.haskell.org/package/bitvec-1.1.5.0/bitvec-1.1.5.0.tar.gz
@@ -245,12 +248,12 @@ modules:
       - type: shell
         commands:
           - echo -e 'import Distribution.Simple\nmain = defaultMain' > Setup.hs
-    build-commands: *haskell_package_build_commands
-    cleanup:
-      - '*'
 
   - name: haskell-vector-algorithms
     buildsystem: simple
+    build-commands: *haskell_package_build_commands
+    cleanup:
+      - '*'
     sources:
       - type: archive
         url: https://hackage.haskell.org/package/vector-algorithms-0.9.0.1/vector-algorithms-0.9.0.1.tar.gz
@@ -263,12 +266,12 @@ modules:
       - type: shell
         commands:
           - sed -i '/\bprimitive\b/ s/< *0\.8/<0.9/' *.cabal
-    build-commands: *haskell_package_build_commands
-    cleanup:
-      - '*'
 
   - name: haskell-mono-traversable
     buildsystem: simple
+    build-commands: *haskell_package_build_commands
+    cleanup:
+      - '*'
     sources:
       - type: archive
         url: https://hackage.haskell.org/package/mono-traversable-1.0.15.3/mono-traversable-1.0.15.3.tar.gz
@@ -278,12 +281,12 @@ modules:
           url: https://www.stackage.org/lts-21
           version-pattern: '>mono-traversable-([\d.]+)<'
           url-template: https://hackage.haskell.org/package/mono-traversable-$version/mono-traversable-$version.tar.gz
-    build-commands: *haskell_package_build_commands
-    cleanup:
-      - '*'
 
   - name: haskell-unliftio-core
     buildsystem: simple
+    build-commands: *haskell_package_build_commands
+    cleanup:
+      - '*'
     sources:
       - type: archive
         url: https://hackage.haskell.org/package/unliftio-core-0.2.1.0/unliftio-core-0.2.1.0.tar.gz
@@ -296,12 +299,12 @@ modules:
       - type: shell
         commands:
           - sed -i '/\bbase\b/ s/< *4\.17/<5/' *.cabal
-    build-commands: *haskell_package_build_commands
-    cleanup:
-      - '*'
 
   - name: haskell-resourcet
     buildsystem: simple
+    build-commands: *haskell_package_build_commands
+    cleanup:
+      - '*'
     sources:
       - type: archive
         url: https://hackage.haskell.org/package/resourcet-1.2.6/resourcet-1.2.6.tar.gz
@@ -311,12 +314,12 @@ modules:
           url: https://www.stackage.org/lts-21
           version-pattern: '>resourcet-([\d.]+)<'
           url-template: https://hackage.haskell.org/package/resourcet-$version/resourcet-$version.tar.gz
-    build-commands: *haskell_package_build_commands
-    cleanup:
-      - '*'
 
   - name: haskell-conduit
     buildsystem: simple
+    build-commands: *haskell_package_build_commands
+    cleanup:
+      - '*'
     sources:
       - type: archive
         url: https://hackage.haskell.org/package/conduit-1.3.5/conduit-1.3.5.tar.gz
@@ -326,12 +329,12 @@ modules:
           url: https://www.stackage.org/lts-21
           version-pattern: '>conduit-([\d.]+)<'
           url-template: https://hackage.haskell.org/package/conduit-$version/conduit-$version.tar.gz
-    build-commands: *haskell_package_build_commands
-    cleanup:
-      - '*'
 
   - name: haskell-sandi
     buildsystem: simple
+    build-commands: *haskell_package_build_commands
+    cleanup:
+      - '*'
     sources:
       - type: archive
         url: https://hackage.haskell.org/package/sandi-0.5/sandi-0.5.tar.gz
@@ -339,19 +342,17 @@ modules:
         x-checker-data:
           type: json
           url: https://hackage.haskell.org/package/sandi.json
-          version-query: to_entries | sort_by([.value=="normal",(.key|split(".")|map(tonumber))[]])
-            | .[-1].key
-          url-query: '"https://hackage.haskell.org/package/sandi-" + $version + "/sandi-"
-            + $version + ".tar.gz"'
+          version-query: to_entries | sort_by([.value=="normal",(.key|split(".")|map(tonumber))[]]) | .[-1].key
+          url-query: '"https://hackage.haskell.org/package/sandi-" + $version + "/sandi-" + $version + ".tar.gz"'
       - type: shell
         commands:
           - echo -e 'import Distribution.Simple\nmain = defaultMain' > Setup.hs
-    build-commands: *haskell_package_build_commands
-    cleanup:
-      - '*'
 
   - name: haskell-old-locale
     buildsystem: simple
+    build-commands: *haskell_package_build_commands
+    cleanup:
+      - '*'
     sources:
       - type: archive
         url: https://hackage.haskell.org/package/old-locale-1.0.0.7/old-locale-1.0.0.7.tar.gz
@@ -364,12 +365,12 @@ modules:
       - type: shell
         commands:
           - sed -i '/\bbase\b/ s/< *4\.9/<5/' *.cabal
-    build-commands: *haskell_package_build_commands
-    cleanup:
-      - '*'
 
   - name: haskell-hslogger
     buildsystem: simple
+    build-commands: *haskell_package_build_commands
+    cleanup:
+      - '*'
     sources:
       - type: archive
         url: https://hackage.haskell.org/package/hslogger-1.3.1.0/hslogger-1.3.1.0.tar.gz
@@ -384,12 +385,12 @@ modules:
           - sed -i '/\bbase\b/ s/< *4\.14/<5/' *.cabal
           - sed -i '/\bbytestring\b/ s/< *0.11/<0.12/' *.cabal
           - sed -i '/\btime\b/ s/< *1.10/<2/' *.cabal
-    build-commands: *haskell_package_build_commands
-    cleanup:
-      - '*'
 
   - name: haskell-utf8-string
     buildsystem: simple
+    build-commands: *haskell_package_build_commands
+    cleanup:
+      - '*'
     sources:
       - type: archive
         url: https://hackage.haskell.org/package/utf8-string-1.0.2/utf8-string-1.0.2.tar.gz
@@ -399,12 +400,12 @@ modules:
           url: https://www.stackage.org/lts-21
           version-pattern: '>utf8-string-([\d.]+)<'
           url-template: https://hackage.haskell.org/package/utf8-string-$version/utf8-string-$version.tar.gz
-    build-commands: *haskell_package_build_commands
-    cleanup:
-      - '*'
 
   - name: haskell-SHA
     buildsystem: simple
+    build-commands: *haskell_package_build_commands
+    cleanup:
+      - '*'
     sources:
       - type: archive
         url: https://hackage.haskell.org/package/SHA-1.6.4.4/SHA-1.6.4.4.tar.gz
@@ -414,12 +415,12 @@ modules:
           url: https://www.stackage.org/lts-21
           version-pattern: '>SHA-([\d.]+)<'
           url-template: https://hackage.haskell.org/package/SHA-$version/SHA-$version.tar.gz
-    build-commands: *haskell_package_build_commands
-    cleanup:
-      - '*'
 
   - name: haskell-entropy
     buildsystem: simple
+    build-commands: *haskell_package_build_commands
+    cleanup:
+      - '*'
     sources:
       - type: archive
         url: https://hackage.haskell.org/package/entropy-0.4.1.10/entropy-0.4.1.10.tar.gz
@@ -429,12 +430,12 @@ modules:
           url: https://www.stackage.org/lts-21
           version-pattern: '>entropy-([\d.]+)<'
           url-template: https://hackage.haskell.org/package/entropy-$version/entropy-$version.tar.gz
-    build-commands: *haskell_package_build_commands
-    cleanup:
-      - '*'
 
   - name: haskell-zlib
     buildsystem: simple
+    build-commands: *haskell_package_build_commands
+    cleanup:
+      - '*'
     sources:
       - type: archive
         url: https://hackage.haskell.org/package/zlib-0.6.3.0/zlib-0.6.3.0.tar.gz
@@ -447,12 +448,12 @@ modules:
       - type: shell
         commands:
           - echo -e 'import Distribution.Simple\nmain = defaultMain' > Setup.hs
-    build-commands: *haskell_package_build_commands
-    cleanup:
-      - '*'
 
   - name: haskell-splitmix
     buildsystem: simple
+    build-commands: *haskell_package_build_commands
+    cleanup:
+      - '*'
     sources:
       - type: archive
         url: https://hackage.haskell.org/package/splitmix-0.1.0.5/splitmix-0.1.0.5.tar.gz
@@ -462,12 +463,12 @@ modules:
           url: https://www.stackage.org/lts-21
           version-pattern: '>splitmix-([\d.]+)<'
           url-template: https://hackage.haskell.org/package/splitmix-$version/splitmix-$version.tar.gz
-    build-commands: *haskell_package_build_commands
-    cleanup:
-      - '*'
 
   - name: haskell-random
     buildsystem: simple
+    build-commands: *haskell_package_build_commands
+    cleanup:
+      - '*'
     sources:
       - type: archive
         url: https://hackage.haskell.org/package/random-1.2.1.1/random-1.2.1.1.tar.gz
@@ -477,12 +478,12 @@ modules:
           url: https://www.stackage.org/lts-21
           version-pattern: '>random-([\d.]+)<'
           url-template: https://hackage.haskell.org/package/random-$version/random-$version.tar.gz
-    build-commands: *haskell_package_build_commands
-    cleanup:
-      - '*'
 
   - name: haskell-regex-base
     buildsystem: simple
+    build-commands: *haskell_package_build_commands
+    cleanup:
+      - '*'
     sources:
       - type: archive
         url: https://hackage.haskell.org/package/regex-base-0.94.0.2/regex-base-0.94.0.2.tar.gz
@@ -495,12 +496,12 @@ modules:
       - type: shell
         commands:
           - sed -i '/\bbase\b/ s/< *4\.17/<5/' *.cabal
-    build-commands: *haskell_package_build_commands
-    cleanup:
-      - '*'
 
   - name: haskell-regex-tdfa
     buildsystem: simple
+    build-commands: *haskell_package_build_commands
+    cleanup:
+      - '*'
     sources:
       - type: archive
         url: https://hackage.haskell.org/package/regex-tdfa-1.3.2.2/regex-tdfa-1.3.2.2.tar.gz
@@ -513,9 +514,6 @@ modules:
       - type: shell
         commands:
           - echo -e 'import Distribution.Simple\nmain = defaultMain' > Setup.hs
-    build-commands: *haskell_package_build_commands
-    cleanup:
-      - '*'
 
   - name: hedgewars
     buildsystem: cmake
@@ -524,6 +522,8 @@ modules:
     post-install:
       - install -Dm0644 misc/hedgewars.png /app/share/icons/hicolor/512x512/apps/hedgewars.png
       - install -Dm0644 misc/hedgewars_ico.png /app/share/icons/hicolor/32x32/apps/hedgewars.png
+    cleanup:
+      - /share/pixmaps
     sources:
       - type: archive
         url: https://www.hedgewars.org/download/releases/hedgewars-src-1.0.3.tar.bz2
@@ -535,5 +535,3 @@ modules:
           pattern: href="(/download/releases/hedgewars-src-([\d.]+).tar[^"]*)"
       - type: patch
         path: hedgewars-appdata.patch
-    cleanup:
-      - /share/pixmaps
