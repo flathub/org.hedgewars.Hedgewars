@@ -522,16 +522,8 @@ modules:
     config-opts:
       - -DCMAKE_BUILD_TYPE=RelWithDebInfo
     post-install:
-      - |
-        for res in 16 32 48 64 128 256 512; do
-          if [ ${res} -le 32 ]; then
-            src=misc/hedgewars_ico.png
-          else
-            src=misc/hedgewars.png
-          fi
-          gst-launch-1.0 filesrc location="${src}" ! pngdec ! videoscale ! video/x-raw,width=${res},height=${res} ! pngenc ! filesink location=icon_${res}.png || exit 1
-          install -Dm0644 icon_${res}.png /app/share/icons/hicolor/${res}x${res}/apps/hedgewars.png || exit 1
-        done
+      - install -Dm0644 misc/hedgewars.png /app/share/icons/hicolor/512x512/apps/hedgewars.png
+      - install -Dm0644 misc/hedgewars_ico.png /app/share/icons/hicolor/32x32/apps/hedgewars.png
     sources:
       - type: archive
         url: https://www.hedgewars.org/download/releases/hedgewars-src-1.0.3.tar.bz2
