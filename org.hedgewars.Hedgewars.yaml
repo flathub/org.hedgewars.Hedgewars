@@ -25,10 +25,6 @@ cleanup:
   - /share/doc
   - /share/man
 modules:
-  - shared-modules/glew/glew.json
-
-  - shared-modules/glu/glu-9.json
-
   - shared-modules/lua5.1/lua-5.1.5.json
 
   - shared-modules/physfs/physfs.json
