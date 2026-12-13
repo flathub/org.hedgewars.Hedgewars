@@ -36,30 +36,34 @@ modules:
   - name: freepascal
     buildsystem: simple
     build-commands:
-      - printf '%s\n' /app n n | ./install.sh
+      - printf '%s\n' "${FLATPAK_DEST}" n n | ./install.sh
       # Install config
       - |
-        LIBDIR="/app/lib/fpc/$(fpc -iV)"
-        "${LIBDIR}/samplecfg" "${LIBDIR}" /app/lib/fpc/etc
+        LIBDIR="${FLATPAK_DEST}/lib/fpc/$(fpc -iV)"
+        "${LIBDIR}/samplecfg" "${LIBDIR}" "${FLATPAK_DEST}/lib/fpc/etc"
     cleanup:
       - '*'
     sources:
       - type: archive
-        url: https://sourceforge.net/projects/freepascal/files/Linux/3.2.2/fpc-3.2.2.x86_64-linux.tar
-        sha256: 5adac308a5534b6a76446d8311fc340747cbb7edeaacfe6b651493ff3fe31e83
+        url: https://sourceforge.net/projects/freepascal/files/Linux/3.2.4/fpc-3.2.4.x86_64-linux.tar
+        sha256: 7f46704ed33f53e087a3ed8dcbfeb62281059b6c17fdee385cbd39b0dc8fae3e
         only-arches:
           - x86_64
         x-checker-data:
           type: html
-          url: https://www.freepascal.org/download.html
-          version-pattern: The latest release is <b>([^<]+)</b>
+          url: https://www.freepascal.org/docs/download
+          version-pattern: The\s+latest\s+release\s+is\s+(?:<[^>]+>\s*)?v?\s*(?:<[^>]+>\s*)?([\d.]+)[\s<]
           url-template: https://sourceforge.net/projects/freepascal/files/Linux/$version/fpc-$version.x86_64-linux.tar
       - type: archive
-        # Workaround: The stable version 3.2.2 is incompatible with runtime 25.08 on aarch64. Use the development snapshot until 3.2.4 is released.
-        url: https://downloads.freepascal.org/fpc/beta/3.2.4-rc1/aarch64-linux/fpc-3.2.4-rc1.aarch64-linux.tar
-        sha256: 2e0a2a4c2a28e5a19357ee6c447180212e0e31ce067eceb4e21cd385116daab4
+        url: https://sourceforge.net/projects/freepascal/files/Linux/3.2.4/fpc-3.2.4.aarch64-linux.tar
+        sha256: aeb265a58156fb8122d5183d327ad00607b31360069b78affecc2c0750deca58
         only-arches:
           - aarch64
+        x-checker-data:
+          type: html
+          url: https://www.freepascal.org/docs/download
+          version-pattern: The\s+latest\s+release\s+is\s+(?:<[^>]+>\s*)?v?\s*(?:<[^>]+>\s*)?([\d.]+)[\s<]
+          url-template: https://sourceforge.net/projects/freepascal/files/Linux/$version/fpc-$version.aarch64-linux.tar
 
   - name: haskell
     # Using LTS-21
