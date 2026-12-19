@@ -526,8 +526,8 @@ modules:
       - /share/pixmaps
     sources:
       - type: archive
-        url: https://www.hedgewars.org/download/releases/hedgewars-src-1.0.3.tar.bz2
-        sha256: c5c1877c0bae1354c75d2b9527b6f9a9f79e99932e5d08b1f6f7de1708066130
+        url: https://www.hedgewars.org/download/releases/hedgewars-src-1.1.0.tar.bz2
+        sha256: 3bc5165c9e4565991a2541ef723cf53135cd5960a7f26cf60c238c3339cdb947
         # IMPORTANT: Manual update of hedgewars-appdata.patch required
         x-checker-data:
           type: html
