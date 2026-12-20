@@ -11,7 +11,9 @@ finish-args:
   - --share=ipc
   - --socket=wayland
   - --socket=pulseaudio
-  - --device=all
+  - --device=dri
+  - --device=input
+  - --device-if=all:!has-input-device
   - --share=network
   - --persist=.hedgewars
   # Qt: Prefer x11 to wayland
