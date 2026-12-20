@@ -84,8 +84,8 @@ modules:
       - /share/pixmaps
     sources:
       - type: archive
-        url: https://www.hedgewars.org/download/hedgewars-src-1.1.0-rc2.tar.bz2
-        sha256: 090e0db145f21191cf7cc5c754b201e3125065923e668b3c29381ef88b1c17eb
+        url: https://www.hedgewars.org/download/releases/hedgewars-src-1.1.0.tar.bz2
+        sha256: 3bc5165c9e4565991a2541ef723cf53135cd5960a7f26cf60c238c3339cdb947
         # IMPORTANT: Manual update of hedgewars-metainfo.patch required
       - type: patch
         path: hedgewars-metainfo.patch
