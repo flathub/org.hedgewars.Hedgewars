@@ -13,7 +13,9 @@ finish-args:
   - --socket=fallback-x11
   - --share=ipc
   - --socket=pulseaudio
-  - --device=all
+  - --device=dri
+  - --device=input
+  - --device-if=all:!has-input-device
   - --share=network
   - --persist=.hedgewars
 cleanup:
