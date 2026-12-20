@@ -15,7 +15,7 @@ diff -Naur hedgewars-src-1.1.0-rc2.orig/share/hedgewars.metainfo.xml hedgewars-s
   <developer_name>Hedgewars Project</developer_name>
 + <launchable type="desktop-id">hedgewars.desktop</launchable>
 + <releases>
-+  <release version="1.1.0-rc2" date="2026-12-13"/>
++  <release version="1.1.0" date="2026-12-19"/>
 + </releases>
 + <content_rating type="oars-1.1">
 +  <content_attribute id="violence-cartoon">moderate</content_attribute>
